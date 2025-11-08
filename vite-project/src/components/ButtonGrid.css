@@ -3,11 +3,12 @@
 .button-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
+  gap: 8px;
+  grid-auto-flow: dense;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 768px) {
   .button-grid {
-    gap: 10px;
+    gap: 8px;
   }
 }

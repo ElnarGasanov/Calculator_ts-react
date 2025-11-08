@@ -16,6 +16,7 @@ type Operator = '+' | '-' | '*' | '/' | null;
 
 interface CalculatorState {
   display: string;
+  expression: string; // Выражение для отображения
   previousValue: number | null;
   operator: Operator;
   waitingForOperand: boolean;
@@ -25,6 +26,7 @@ interface CalculatorState {
 
 const initialState: CalculatorState = {
   display: '0',
+  expression: '',
   previousValue: null,
   operator: null,
   waitingForOperand: false,
@@ -44,9 +46,14 @@ export function useCalculator() {
   const inputNumber = useCallback((digit: string) => {
     setState((prevState) => {
       if (prevState.waitingForOperand) {
+        // Начинаем ввод нового числа после оператора
+        const operatorSymbol = prevState.operator === '*' ? '×' : prevState.operator === '/' ? '÷' : prevState.operator || '';
         return {
           ...prevState,
           display: digit,
+          expression: prevState.previousValue !== null && operatorSymbol 
+            ? `${formatDisplay(prevState.previousValue)} ${operatorSymbol}` 
+            : prevState.expression,
           waitingForOperand: false,
         };
       }
@@ -64,9 +71,17 @@ export function useCalculator() {
         };
       }
 
+      // Обновляем expression, если есть оператор и предыдущее значение
+      let newExpression = prevState.expression;
+      if (prevState.previousValue !== null && prevState.operator) {
+        const operatorSymbol = prevState.operator === '*' ? '×' : prevState.operator === '/' ? '÷' : prevState.operator;
+        newExpression = `${formatDisplay(prevState.previousValue)} ${operatorSymbol} ${prevState.display + digit}`;
+      }
+
       return {
         ...prevState,
         display: prevState.display + digit,
+        expression: newExpression || prevState.expression,
       };
     });
   }, []);
@@ -75,9 +90,13 @@ export function useCalculator() {
   const inputDecimal = useCallback(() => {
     setState((prevState) => {
       if (prevState.waitingForOperand) {
+        const operatorSymbol = prevState.operator === '*' ? '×' : prevState.operator === '/' ? '÷' : prevState.operator || '';
         return {
           ...prevState,
           display: '0.',
+          expression: prevState.previousValue !== null && operatorSymbol 
+            ? `${formatDisplay(prevState.previousValue)} ${operatorSymbol}` 
+            : prevState.expression,
           waitingForOperand: false,
         };
       }
@@ -87,9 +106,17 @@ export function useCalculator() {
         return prevState;
       }
 
+      // Обновляем expression, если есть оператор и предыдущее значение
+      let newExpression = prevState.expression;
+      if (prevState.previousValue !== null && prevState.operator) {
+        const operatorSymbol = prevState.operator === '*' ? '×' : prevState.operator === '/' ? '÷' : prevState.operator;
+        newExpression = `${formatDisplay(prevState.previousValue)} ${operatorSymbol} ${prevState.display + '.'}`;
+      }
+
       return {
         ...prevState,
         display: prevState.display + '.',
+        expression: newExpression || prevState.expression,
       };
     });
   }, []);
@@ -98,6 +125,7 @@ export function useCalculator() {
   const inputOperator = useCallback((nextOperator: Operator) => {
     setState((prevState) => {
       const inputValue = parseFloat(prevState.display);
+      const operatorSymbol = nextOperator === '*' ? '×' : nextOperator === '/' ? '÷' : nextOperator;
 
       if (prevState.previousValue === null) {
         // Первая операция
@@ -105,6 +133,7 @@ export function useCalculator() {
           ...prevState,
           previousValue: inputValue,
           operator: nextOperator,
+          expression: `${formatDisplay(inputValue)} ${operatorSymbol}`,
           waitingForOperand: true,
         };
       }
@@ -118,23 +147,34 @@ export function useCalculator() {
             display: formatDisplay(newValue),
             previousValue: newValue,
             operator: nextOperator,
+            expression: `${formatDisplay(newValue)} ${operatorSymbol}`,
             waitingForOperand: true,
+            memory: isValidMemory(prevState.memory) ? prevState.memory : 0,
+            history: prevState.history,
           };
         } catch (error) {
           // Обработка ошибок (например, деление на ноль)
           return {
             display: 'Error',
+            expression: '',
             previousValue: null,
             operator: null,
             waitingForOperand: false,
+            memory: isValidMemory(prevState.memory) ? prevState.memory : 0,
+            history: prevState.history,
           };
         }
       }
 
       // Просто меняем оператор
+      const prevOperatorSymbol = prevState.operator === '*' ? '×' : prevState.operator === '/' ? '÷' : prevState.operator;
+      const baseExpression = prevState.expression.includes(prevOperatorSymbol || '') 
+        ? prevState.expression.split(' ')[0]
+        : prevState.display;
       return {
         ...prevState,
         operator: nextOperator,
+        expression: `${baseExpression} ${operatorSymbol}`,
         waitingForOperand: true,
       };
     });
@@ -151,10 +191,12 @@ export function useCalculator() {
       if (prevState.display === 'Error') {
         return {
           display: 'Error',
+          expression: '',
           previousValue: null,
           operator: null,
           waitingForOperand: false,
           memory: isValidMemory(prevState.memory) ? prevState.memory : 0,
+          history: prevState.history,
         };
       }
 
@@ -162,20 +204,24 @@ export function useCalculator() {
       if (isNaN(inputValue) || !isFinite(inputValue)) {
         return {
           display: 'Error',
+          expression: '',
           previousValue: null,
           operator: null,
           waitingForOperand: false,
           memory: isValidMemory(prevState.memory) ? prevState.memory : 0,
+          history: prevState.history,
         };
       }
 
       try {
         const newValue = calculate(prevState.previousValue, inputValue, prevState.operator);
-        const expression = `${formatDisplay(prevState.previousValue)} ${prevState.operator} ${formatDisplay(inputValue)}`;
+        const operatorSymbol = prevState.operator === '*' ? '×' : prevState.operator === '/' ? '÷' : prevState.operator;
+        const expression = `${formatDisplay(prevState.previousValue)} ${operatorSymbol} ${formatDisplay(inputValue)}`;
         const result = formatDisplay(newValue);
         
         return {
           display: result,
+          expression: '',
           previousValue: null,
           operator: null,
           waitingForOperand: true,
@@ -185,10 +231,12 @@ export function useCalculator() {
       } catch (error) {
         return {
           display: 'Error',
+          expression: '',
           previousValue: null,
           operator: null,
           waitingForOperand: false,
           memory: isValidMemory(prevState.memory) ? prevState.memory : 0, // Сохраняем валидную память при ошибке
+          history: prevState.history,
         };
       }
     });
@@ -199,6 +247,7 @@ export function useCalculator() {
     setState((prevState) => ({
       ...initialState,
       memory: prevState.memory, // Сохраняем память при очистке
+      history: prevState.history, // Сохраняем историю
     }));
   }, []);
 
@@ -207,6 +256,7 @@ export function useCalculator() {
     setState((prevState) => ({
       ...prevState,
       display: '0',
+      expression: prevState.previousValue !== null && prevState.operator ? prevState.expression : '',
     }));
   }, []);
 
@@ -221,12 +271,24 @@ export function useCalculator() {
         return {
           ...prevState,
           display: '0',
+          expression: prevState.previousValue !== null && prevState.operator 
+            ? prevState.expression.split(' ').slice(0, 2).join(' ') 
+            : '',
         };
+      }
+
+      const newDisplay = prevState.display.slice(0, -1);
+      // Обновляем expression, если есть оператор и предыдущее значение
+      let newExpression = prevState.expression;
+      if (prevState.previousValue !== null && prevState.operator) {
+        const operatorSymbol = prevState.operator === '*' ? '×' : prevState.operator === '/' ? '÷' : prevState.operator;
+        newExpression = `${formatDisplay(prevState.previousValue)} ${operatorSymbol} ${newDisplay}`;
       }
 
       return {
         ...prevState,
-        display: prevState.display.slice(0, -1),
+        display: newDisplay,
+        expression: newExpression || prevState.expression,
       };
     });
   }, []);
@@ -249,12 +311,14 @@ export function useCalculator() {
         return {
           ...prevState,
           display: formatDisplay(result),
+          expression: '',
           waitingForOperand: true,
         };
       } catch (error) {
         return {
           ...prevState,
           display: 'Error',
+          expression: '',
           waitingForOperand: false,
         };
       }
@@ -270,12 +334,14 @@ export function useCalculator() {
         return {
           ...prevState,
           display: formatDisplay(result),
+          expression: '',
           waitingForOperand: true,
         };
       } catch (error) {
         return {
           ...prevState,
           display: 'Error',
+          expression: '',
           waitingForOperand: false,
         };
       }
@@ -291,12 +357,14 @@ export function useCalculator() {
         return {
           ...prevState,
           display: formatDisplay(result),
+          expression: '',
           waitingForOperand: true,
         };
       } catch (error) {
         return {
           ...prevState,
           display: 'Error',
+          expression: '',
           waitingForOperand: false,
         };
       }
@@ -312,12 +380,14 @@ export function useCalculator() {
         return {
           ...prevState,
           display: formatDisplay(result),
+          expression: '',
           waitingForOperand: true,
         };
       } catch (error) {
         return {
           ...prevState,
           display: 'Error',
+          expression: '',
           waitingForOperand: false,
         };
       }
@@ -425,6 +495,7 @@ export function useCalculator() {
 
   return {
     display: state.display,
+    expression: state.expression,
     memory: state.memory,
     history: state.history,
     inputNumber,

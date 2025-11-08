@@ -13,6 +13,7 @@ export default function Calculator() {
   
   const {
     display,
+    expression,
     memory,
     history,
     inputNumber,
@@ -150,7 +151,7 @@ export default function Calculator() {
             {showHistory ? '✕' : '📊'}
           </button>
         </div>
-        <Display value={display} />
+        <Display value={display} expression={expression} />
         <ButtonGrid
           onNumberClick={inputNumber}
           onOperatorClick={inputOperator}

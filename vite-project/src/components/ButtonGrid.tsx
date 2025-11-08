@@ -42,7 +42,7 @@ export default function ButtonGrid({
 }: ButtonGridProps) {
   return (
     <div className="button-grid">
-      {/* Первая строка: Память и научные функции */}
+      {/* Первая строка: Память */}
       <Button label="MC" onClick={onMemoryClearClick} type="clear" className="memory-btn" title="Memory Clear" />
       <Button label="MR" onClick={onMemoryRecallClick} type="clear" className="memory-btn" title="Memory Recall" />
       <Button label="M-" onClick={onMemorySubtractClick} type="clear" className="memory-btn" title="Memory Subtract" />
@@ -77,12 +77,12 @@ export default function ButtonGrid({
       <Button label="2" onClick={() => onNumberClick('2')} type="number" />
       <Button label="3" onClick={() => onNumberClick('3')} type="number" />
       <Button label="+" onClick={() => onOperatorClick('+')} type="operator" />
+      <Button label="=" onClick={onEqualsClick} type="equals" className="equals-tall" />
 
-      {/* Седьмая строка: 0, ., %, = */}
+      {/* Седьмая строка: 0, ., % */}
       <Button label="0" onClick={() => onNumberClick('0')} type="number" className="zero" />
       <Button label="." onClick={onDecimalClick} type="decimal" />
       <Button label="%" onClick={onPercentageClick} type="operator" className="scientific" title="Процент" />
-      <Button label="=" onClick={onEqualsClick} type="equals" />
     </div>
   );
 }

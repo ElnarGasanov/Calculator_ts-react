@@ -1,0 +1,122 @@
+/* Стили для кнопок калькулятора */
+
+.calculator-button {
+  padding: 20px;
+  font-size: 1.5rem;
+  font-weight: 500;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: #ffffff;
+  background: linear-gradient(145deg, #4a5568, #2d3748);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+  user-select: none;
+  outline: none;
+}
+
+.calculator-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+}
+
+.calculator-button:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+/* Стили для цифр */
+.calculator-button.number {
+  background: linear-gradient(145deg, #718096, #4a5568);
+}
+
+.calculator-button.number:hover {
+  background: linear-gradient(145deg, #8195a6, #5a6578);
+}
+
+/* Стили для операторов */
+.calculator-button.operator {
+  background: linear-gradient(145deg, #3182ce, #2c5282);
+}
+
+.calculator-button.operator:hover {
+  background: linear-gradient(145deg, #4299e1, #3c6fa2);
+}
+
+/* Стили для кнопки равно */
+.calculator-button.equals {
+  background: linear-gradient(145deg, #38a169, #2f855a);
+}
+
+.calculator-button.equals:hover {
+  background: linear-gradient(145deg, #48bb78, #3f956a);
+}
+
+/* Стили для кнопок очистки */
+.calculator-button.clear {
+  background: linear-gradient(145deg, #e53e3e, #c53030);
+}
+
+.calculator-button.clear:hover {
+  background: linear-gradient(145deg, #f56565, #d54040);
+}
+
+.calculator-button.clear-all {
+  background: linear-gradient(145deg, #c53030, #9b2c2c);
+}
+
+/* Стили для кнопки backspace */
+.calculator-button.backspace {
+  background: linear-gradient(145deg, #805ad5, #6b46c1);
+}
+
+.calculator-button.backspace:hover {
+  background: linear-gradient(145deg, #9f7aea, #7b5bc1);
+}
+
+/* Стили для кнопки десятичной точки */
+.calculator-button.decimal {
+  background: linear-gradient(145deg, #718096, #4a5568);
+}
+
+/* Кнопка 0 занимает две колонки */
+.calculator-button.zero {
+  grid-column: span 2;
+}
+
+/* Стили для научных функций */
+.calculator-button.scientific {
+  background: linear-gradient(145deg, #805ad5, #6b46c1);
+  font-size: 1.2rem;
+}
+
+.calculator-button.scientific:hover {
+  background: linear-gradient(145deg, #9f7aea, #7b5bc1);
+}
+
+/* Стили для кнопок памяти */
+.calculator-button.memory-btn {
+  background: linear-gradient(145deg, #ed8936, #dd6b20);
+  font-size: 0.9rem;
+  padding: 15px 10px;
+}
+
+.calculator-button.memory-btn:hover {
+  background: linear-gradient(145deg, #f6ad55, #ed8936);
+}
+
+@media (max-width: 480px) {
+  .calculator-button {
+    padding: 15px;
+    font-size: 1.2rem;
+  }
+
+  .calculator-button.scientific {
+    font-size: 1rem;
+  }
+
+  .calculator-button.memory-btn {
+    font-size: 0.8rem;
+    padding: 12px 8px;
+  }
+}
